@@ -1,0 +1,55 @@
+# Образы (теги подставляются из CI)
+backend:
+  image:
+    repository: cr.yandex/crp1gbpm6oq9bhdv4kh5/backend
+    tag: latest
+  port: 8080
+  resources:
+    limits:
+      cpu: 500m
+      memory: 256Mi
+    requests:
+      cpu: 100m
+      memory: 64Mi
+
+frontend:
+  image:
+    repository: cr.yandex/crp1gbpm6oq9bhdv4kh5/frontend
+    tag: latest
+  port: 80
+  resources:
+    limits:
+      cpu: 200m
+      memory: 128Mi
+    requests:
+      cpu: 50m
+      memory: 32Mi
+
+# Конфигурация приложения
+
+mysql:
+  enabled: true 
+  
+config:
+  databaseUrl: "mysql://momo_user:{{ .Values.secrets.dbPassword }}@mysql:3306/momo"
+  logLevel: "info"
+
+# Секреты (передаются через --set или values-secret.yaml)
+secrets:
+  dbPassword: ""
+  jwtSecret: ""
+
+# Сервис и ингресс
+service:
+  type: ClusterIP
+  backendPort: 8080
+  frontendPort: 80
+
+ingress:
+  enabled: true
+  className: "traefik"  # или "nginx", в зависимости от ingress-controller в k3s
+  host: momo-store.local  # замени на свой домен или используй статический IP
+  annotations: {}
+
+# Реплики
+replicaCount: 1
