@@ -1,0 +1,6 @@
+apiVersion: v2
+name: momo-store
+description: Helm chart for Momo Store (Go backend + Vue frontend)
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

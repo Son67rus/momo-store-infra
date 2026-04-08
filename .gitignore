@@ -1,0 +1,10 @@
+# Секреты и чувствительные данные
+*secret*.yaml
+!templates/secret.yaml 
+values-secret.yaml
+*.key
+*.pem
+sa-*.json
+*.tfstate
+*.tfstate.*
+.terraform/
