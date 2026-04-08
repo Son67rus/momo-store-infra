@@ -27,18 +27,6 @@ spec:
             - containerPort: {{ .Values.backend.port }}
           resources:
             {{- toYaml .Values.backend.resources | nindent 12 }}
-          env:
-            - name: DB_HOST
-              value: {{ .Values.mysql.host }}
-            - name: DB_PORT
-              value: "{{ .Values.mysql.port }}"
-            - name: DB_NAME
-              value: {{ .Values.mysql.database }}
-            - name: JWT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: momo-store-secrets
-                  key: jwtSecret
           livenessProbe:
             httpGet:
               path: /health

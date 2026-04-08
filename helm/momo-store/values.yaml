@@ -27,13 +27,6 @@ frontend:
 
 # Конфигурация приложения
 
-mysql:
-  enabled: true 
-  
-config:
-  databaseUrl: "mysql://momo_user:{{ .Values.secrets.dbPassword }}@mysql:3306/momo"
-  logLevel: "info"
-
 # Секреты (передаются через --set или values-secret.yaml)
 secrets:
   dbPassword: ""
