@@ -53,3 +53,9 @@ ingress:
 
 # Реплики
 replicaCount: 1
+
+imagePullSecret:
+  create: true
+  name: yandex-registry
+  # configJson будет передаваться через --set или через values-secret.yaml
+  configJson: ""

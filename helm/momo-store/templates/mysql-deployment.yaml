@@ -70,6 +70,14 @@ spec:
         - name: mysql-data
           persistentVolumeClaim:
             claimName: mysql-pvc
+
+        {{- if .Values.imagePullSecret.create }}
+      imagePullSecrets:
+       - name: {{ .Values.imagePullSecret.name }}
+         {{- end }}
+  containers:
+    - name: {{ .Chart.Name }}
+      image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim

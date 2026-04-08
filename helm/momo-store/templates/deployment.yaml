@@ -46,6 +46,15 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 5
 
+            spec:
+  {{- if .Values.imagePullSecret.create }}
+  imagePullSecrets:
+    - name: {{ .Values.imagePullSecret.name }}
+  {{- end }}
+  containers:
+    - name: {{ .Chart.Name }}
+      image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
+
         # === Frontend (Vue + Nginx) ===
         - name: frontend
           image: "{{ .Values.frontend.image.repository }}:{{ .Values.frontend.image.tag }}"
@@ -60,3 +69,12 @@ spec:
               port: {{ .Values.frontend.port }}
             initialDelaySeconds: 5
             periodSeconds: 10
+            
+            spec:
+  {{- if .Values.imagePullSecret.create }}
+  imagePullSecrets:
+    - name: {{ .Values.imagePullSecret.name }}
+  {{- end }}
+  containers:
+    - name: {{ .Chart.Name }}
+      image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
