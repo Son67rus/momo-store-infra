@@ -1,4 +1,5 @@
 {{- if .Values.mysql.enabled }}
+# ==================== MySQL Service ====================
 apiVersion: v1
 kind: Service
 metadata:
@@ -11,6 +12,7 @@ spec:
     app: momo-store
     component: mysql
 ---
+# ==================== MySQL Deployment ====================
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -26,9 +28,14 @@ spec:
         app: momo-store
         component: mysql
     spec:
+      {{- if .Values.imagePullSecret.create }}
+      imagePullSecrets:
+        - name: {{ .Values.imagePullSecret.name }}
+      {{- end }}
       containers:
         - name: mysql
           image: mysql:8.0
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3306
           env:
@@ -70,15 +77,8 @@ spec:
         - name: mysql-data
           persistentVolumeClaim:
             claimName: mysql-pvc
-
-        {{- if .Values.imagePullSecret.create }}
-      imagePullSecrets:
-       - name: {{ .Values.imagePullSecret.name }}
-         {{- end }}
-  containers:
-    - name: {{ .Chart.Name }}
-      image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
 ---
+# ==================== MySQL PVC ====================
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -89,5 +89,5 @@ spec:
   resources:
     requests:
       storage: 5Gi
-  storageClassName: local-path  # k3s default provisioner
+  storageClassName: local-path
 {{- end }}

@@ -14,46 +14,37 @@ spec:
       labels:
         app: momo-store
     spec:
+      {{- if .Values.imagePullSecret.create }}
+      imagePullSecrets:
+        - name: {{ .Values.imagePullSecret.name }}
+      {{- end }}
       containers:
         # === Backend (Go) ===
-        - name: backend
+        - name: {{ .Chart.Name }}
           image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: {{ .Values.backend.port }}
+          resources:
+            {{- toYaml .Values.backend.resources | nindent 12 }}
           env:
-            - name: LOG_LEVEL
-              value: {{ .Values.config.logLevel }}
-            - name: DATABASE_URL
-              value: {{ .Values.config.databaseUrl }}
-            - name: DB_PASSWORD
+            - name: DB_HOST
+              value: {{ .Values.mysql.host }}
+            - name: DB_PORT
+              value: "{{ .Values.mysql.port }}"
+            - name: DB_NAME
+              value: {{ .Values.mysql.database }}
+            - name: JWT_SECRET
               valueFrom:
                 secretKeyRef:
                   name: momo-store-secrets
-                  key: dbPassword
-          resources:
-            {{- toYaml .Values.backend.resources | nindent 12 }}
+                  key: jwtSecret
           livenessProbe:
             httpGet:
               path: /health
               port: {{ .Values.backend.port }}
             initialDelaySeconds: 10
-            periodSeconds: 10
-          readinessProbe:
-            httpGet:
-              path: /ready
-              port: {{ .Values.backend.port }}
-            initialDelaySeconds: 5
             periodSeconds: 5
-
-            spec:
-  {{- if .Values.imagePullSecret.create }}
-  imagePullSecrets:
-    - name: {{ .Values.imagePullSecret.name }}
-  {{- end }}
-  containers:
-    - name: {{ .Chart.Name }}
-      image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
 
         # === Frontend (Vue + Nginx) ===
         - name: frontend
@@ -68,13 +59,4 @@ spec:
               path: /health
               port: {{ .Values.frontend.port }}
             initialDelaySeconds: 5
-            periodSeconds: 10
-            
-            spec:
-  {{- if .Values.imagePullSecret.create }}
-  imagePullSecrets:
-    - name: {{ .Values.imagePullSecret.name }}
-  {{- end }}
-  containers:
-    - name: {{ .Chart.Name }}
-      image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
+            periodSeconds: 5
