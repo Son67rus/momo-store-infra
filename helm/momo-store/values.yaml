@@ -15,7 +15,7 @@ backend:
 frontend:
   image:
     repository: cr.yandex/crp1gbpm6oq9bhdv4kh5/frontend
-    tag: latest
+    tag: f8544a4
   port: 80
   resources:
     limits:
