@@ -40,9 +40,10 @@ service:
 
 ingress:
   enabled: true
-  className: "traefik"  # или "nginx", в зависимости от ingress-controller в k3s
-  host: momo-store.local  # замени на свой домен или используй статический IP
+  className: ""
   annotations: {}
+  host: ""  # будет переопределено через --set
+  tls: []
 
 # Реплики
 replicaCount: 1
