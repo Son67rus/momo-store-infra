@@ -10,21 +10,23 @@ metadata:
 spec:
   ingressClassName: {{ .Values.ingress.className }}
   rules:
-    - host: {{ .Values.ingress.host }}
-      http:
-        paths:
-          - path: /api
-            pathType: Prefix
-            backend:
-              service:
-                name: momo-store
-                port:
-                  number: {{ .Values.service.backendPort }}
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: momo-store
-                port:
-                  number: {{ .Values.service.frontendPort }}
-{{- end }}
+  - host: {{ .Values.ingress.host }}
+    http:
+      paths:
+        # ✅ Фронтенд: обрабатываем /momo-store и всё остальное
+        - path: /momo-store(/|$)(.*)
+          pathType: ImplementationSpecific
+          backend:
+            service:
+              name: momo-store
+              port:
+                number: 80
+          # Аннотация для nginx-ingress: переписывает путь
+          # Убирает /momo-store из запроса перед проксированием
+        - path: /
+          pathType: Prefix
+          backend:
+            service:
+              name: momo-store
+              port:
+                number: 80
