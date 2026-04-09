@@ -14,7 +14,7 @@ spec:
       labels:
         app: momo-store
     spec:
-    {{- if .Values.imagePullSecret.create }}
+      {{- if .Values.imagePullSecret.create }}
       imagePullSecrets:
         - name: {{ .Values.imagePullSecret.name }}
       {{- end }}
@@ -25,9 +25,34 @@ spec:
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: {{ .Values.backend.port }}
+          env:
+            - name: DB_HOST
+              value: "mysql"
+            - name: DB_PORT
+              value: "{{ .Values.mysql.port }}"
+            - name: DB_NAME
+              value: "{{ .Values.mysql.database }}"
+            - name: DB_USER
+              value: "{{ .Values.mysql.user }}"
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: momo-store-secrets
+                  key: dbPassword
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: momo-store-secrets
+                  key: jwtSecret
           resources:
             {{- toYaml .Values.backend.resources | nindent 12 }}
           livenessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.backend.port }}
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          readinessProbe:
             httpGet:
               path: /health
               port: {{ .Values.backend.port }}
@@ -45,6 +70,12 @@ spec:
           livenessProbe:
             httpGet:
               path: /health
+              port: {{ .Values.frontend.port }}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /
               port: {{ .Values.frontend.port }}
             initialDelaySeconds: 5
             periodSeconds: 5

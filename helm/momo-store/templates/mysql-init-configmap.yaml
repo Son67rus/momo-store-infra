@@ -1,0 +1,76 @@
+{{- if .Values.mysql.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mysql-init
+  labels:
+    app: momo-store
+data:
+  init.sql: |
+    -- Категории
+    CREATE TABLE IF NOT EXISTS categories (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      name VARCHAR(255) NOT NULL,
+      slug VARCHAR(255) UNIQUE NOT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+
+    -- Продукты
+    CREATE TABLE IF NOT EXISTS products (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      name VARCHAR(255) NOT NULL,
+      description TEXT,
+      price DECIMAL(10,2) NOT NULL,
+      image VARCHAR(512),
+      category_id INT,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL
+    );
+
+    -- Заказы
+    CREATE TABLE IF NOT EXISTS orders (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      user_id VARCHAR(255),
+      total DECIMAL(10,2) NOT NULL,
+      status ENUM('pending','confirmed','delivered','cancelled') DEFAULT 'pending',
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+
+    -- Позиции заказа
+    CREATE TABLE IF NOT EXISTS order_items (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      order_id INT,
+      product_id INT,
+      quantity INT NOT NULL,
+      price DECIMAL(10,2) NOT NULL,
+      FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+      FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+    );
+
+    -- Сиды: категории
+    INSERT IGNORE INTO categories (name, slug) VALUES
+      ('Пельмени', 'dumplings'),
+      ('Вареники', 'vareniki'),
+      ('Манты', 'manti'),
+      ('Соусы', 'sauces');
+
+    -- Сиды: продукты
+    INSERT IGNORE INTO products (name, description, price, image, category_id) VALUES
+      ('Классические пельмени', 'С говядиной и свининой, 500г', 299.00, 'https://via.placeholder.com/300x200?text=Dumplings', 1),
+      ('Пельмени с индейкой', 'Диетические, 400г', 349.00, 'https://via.placeholder.com/300x200?text=Turkey', 1),
+      ('Вареники с вишней', 'Сладкие, 400г', 249.00, 'https://via.placeholder.com/300x200?text=Cherry', 2),
+      ('Манты с бараниной', 'По-узбекски, 600г', 399.00, 'https://via.placeholder.com/300x200?text=Manti', 3),
+      ('Сметанный соус', 'К пельменям, 200мл', 89.00, 'https://via.placeholder.com/300x200?text=Sauce', 4);
+
+    -- Сиды: демо-заказы
+    INSERT IGNORE INTO orders (user_id, total, status) VALUES
+      ('demo-user-1', 598.00, 'delivered'),
+      ('demo-user-2', 349.00, 'confirmed'),
+      ('demo-user-1', 488.00, 'pending');
+
+    INSERT IGNORE INTO order_items (order_id, product_id, quantity, price) VALUES
+      (1, 1, 2, 299.00),
+      (2, 2, 1, 349.00),
+      (3, 3, 1, 249.00),
+      (3, 4, 1, 89.00);
+{{- end }}
