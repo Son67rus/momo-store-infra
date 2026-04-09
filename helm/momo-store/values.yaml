@@ -3,7 +3,7 @@ backend:
   image:
     repository: cr.yandex/crp1gbpm6oq9bhdv4kh5/backend
     tag: latest
-  port: 8080
+  port: 8081
   resources:
     limits:
       cpu: 500m
@@ -35,7 +35,7 @@ secrets:
 # Сервис и ингресс
 service:
   type: ClusterIP
-  backendPort: 8080
+  backendPort: 8081
   frontendPort: 80
 
 ingress:

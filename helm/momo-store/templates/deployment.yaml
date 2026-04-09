@@ -14,7 +14,7 @@ spec:
       labels:
         app: momo-store
     spec:
-      {{- if .Values.imagePullSecret.create }}
+    {{- if .Values.imagePullSecret.create }}
       imagePullSecrets:
         - name: {{ .Values.imagePullSecret.name }}
       {{- end }}
