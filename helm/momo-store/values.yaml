@@ -2,7 +2,7 @@
 backend:
   image:
     repository: cr.yandex/crp1gbpm6oq9bhdv4kh5/backend
-    tag: latest
+    tag: f8544a4
   port: 8081
   resources:
     limits:
