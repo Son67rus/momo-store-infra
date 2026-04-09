@@ -1,32 +1,46 @@
 {{- if .Values.ingress.enabled }}
 apiVersion: networking.k8s.io/v1
 kind: Ingress
-metadata:
+meta
   name: momo-store
+  labels:
+    app: momo-store
+  {{- with .Values.ingress.annotations }}
   annotations:
-    {{- with .Values.ingress.annotations }}
     {{- toYaml . | nindent 4 }}
-    {{- end }}
+  {{- end }}
 spec:
+  {{- if .Values.ingress.className }}
   ingressClassName: {{ .Values.ingress.className }}
+  {{- end }}
+  {{- if .Values.ingress.tls }}
+  tls:
+    {{- range .Values.ingress.tls }}
+    - hosts:
+        {{- range .hosts }}
+        - {{ . | quote }}
+        {{- end }}
+      secretName: {{ .secretName }}
+    {{- end }}
+  {{- end }}
   rules:
-  - host: {{ .Values.ingress.host }}
-    http:
-      paths:
-        # ✅ Фронтенд: обрабатываем /momo-store и всё остальное
-        - path: /momo-store(/|$)(.*)
-          pathType: ImplementationSpecific
-          backend:
-            service:
-              name: momo-store
-              port:
-                number: 80
-          # Аннотация для nginx-ingress: переписывает путь
-          # Убирает /momo-store из запроса перед проксированием
-        - path: /
-          pathType: Prefix
-          backend:
-            service:
-              name: momo-store
-              port:
-                number: 80
+    - host: {{ .Values.ingress.host | quote }}
+      http:
+        paths:
+          # ✅ API-запросы → бэкенд (порт 8081)
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: momo-store
+                port:
+                  number: 8081
+          # ✅ Все остальные запросы → фронтенд (порт 80)
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: momo-store
+                port:
+                  number: 80
+{{- end }}
