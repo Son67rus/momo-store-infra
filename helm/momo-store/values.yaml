@@ -63,6 +63,6 @@ mysql:
   user: momo_user
   # Пароль будет взят из секрета
   persistence:
-    enabled: true
+    enabled: false
     size: 1Gi
     storageClass: local-path  # для k3s
