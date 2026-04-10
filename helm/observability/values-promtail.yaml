@@ -1,0 +1,33 @@
+# Сбор логов только из namespace momo-store
+config:
+  serverPort: 3101
+  clients:
+    - url: http://loki:3100/loki/api/v1/push
+  snippets:
+    pipelineStages:
+      - cri: {}  # Парсит логи из контейнеров в формате CRI
+    extraScrapeConfigs: |
+      - job_name: momo-store-pods
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces:
+              names: [momo-store]
+        relabel_configs:
+          # Добавляем полезные метки
+          - source_labels: [__meta_kubernetes_pod_label_app]
+            target_label: app
+          - source_labels: [__meta_kubernetes_namespace]
+            target_label: namespace
+          - source_labels: [__meta_kubernetes_pod_name]
+            target_label: pod
+          - source_labels: [__meta_kubernetes_pod_container_name]
+            target_label: container
+
+# Минимальные ресурсы для k3s
+resources:
+  limits:
+    cpu: 200m
+    memory: 256Mi
+  requests:
+    cpu: 50m
+    memory: 64Mi
