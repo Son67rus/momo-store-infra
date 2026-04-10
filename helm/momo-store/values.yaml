@@ -54,13 +54,6 @@ imagePullSecret:
   # configJson будет передаваться через --set или через values-secret.yaml
   configJson: ""
 
-#База
-mysql:
-  enabled: true
-  image: mysql:8.0
-  port: 3306
-  database: momo
-  user: momo_user
   # Пароль будет взят из секрета
   persistence:
     enabled: false

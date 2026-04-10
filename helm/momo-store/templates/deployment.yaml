@@ -26,19 +26,6 @@ spec:
           ports:
             - containerPort: {{ .Values.backend.port }}
           env:
-            - name: DB_HOST
-              value: "mysql"
-            - name: DB_PORT
-              value: "{{ .Values.mysql.port }}"
-            - name: DB_NAME
-              value: "{{ .Values.mysql.database }}"
-            - name: DB_USER
-              value: "{{ .Values.mysql.user }}"
-            - name: DB_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: momo-store-secrets
-                  key: dbPassword
             - name: JWT_SECRET
               valueFrom:
                 secretKeyRef:
